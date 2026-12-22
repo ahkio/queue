@@ -14,7 +14,7 @@
                     onChange.bind="onToggleExportAsync"
                 >
                     <strong
-                >Asynchronous export</strong> (You will receive the export by email)
+                >Asynchronous export</strong> (You will be notified by email and in your inbox)
                 </CheckBox>
             </div>
         </xpath>

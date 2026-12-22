@@ -27,7 +27,7 @@ patch(ExportDataDialog.prototype, {
         this.dialog.add(AlertDialog, {
             title: _t("Exported Files"),
             body: _t(
-                "You will receive the export file by email as soon as it is finished."
+                "The export runs in the background. You will be notified by email and in your inbox as soon as the file is ready."
             ),
         });
         this.props.close();

@@ -65,6 +65,16 @@ class TestBaseExportAsync(common.TransactionCase):
         params["user_ids"] = self.user.ids
         return params
 
+    def _get_notifications(self, export_record):
+        # message_ids leaves user notifications out
+        return self.env["mail.message"].search(
+            [
+                ("model", "=", export_record._name),
+                ("res_id", "=", export_record.id),
+                ("message_type", "=", "user_notification"),
+            ]
+        )
+
     def test_delay_export(self):
         """Check that the call create a new JOB"""
         nbr_job = len(self.job_obj.search([]))
@@ -103,6 +113,30 @@ class TestBaseExportAsync(common.TransactionCase):
         # Header + one line per partner
         self.assertEqual(len(lines), 3)
         self.assertIn("b@example.com", lines[2])
+
+    def test_export_inbox_notification(self):
+        """Check that internal users are notified in their inbox, even when they
+        handle notifications by email, with the link to the file"""
+        self.user.notification_type = "email"
+        params = self._get_params(data_csv)
+        attachments = self.env["ir.attachment"].search([])
+        self.delay_export_obj.export(params)
+        new_attachment = self.env["ir.attachment"].search([]) - attachments
+        export_record = self.delay_export_obj.browse(new_attachment.res_id)
+        message = self._get_notifications(export_record)
+        self.assertEqual(len(message), 1)
+        self.assertIn(export_record.url.replace("&", "&amp;"), message.body)
+        self.assertEqual(message.author_id, self.env.ref("base.partner_root"))
+        self.assertEqual(message.record_name, "Contact")
+        self.assertRecordValues(
+            message.notification_ids,
+            [
+                {
+                    "res_partner_id": self.user.partner_id.id,
+                    "notification_type": "inbox",
+                }
+            ],
+        )
 
     def test_export_xls(self):
         """Check that the export generate an attachment and email"""
@@ -169,3 +203,6 @@ class TestBaseExportAsync(common.TransactionCase):
         self.assertTrue(new_attachment.access_token)
         new_mail = self.env["mail.mail"].search([]) - mails
         self.assertIn("&amp;access_token=", new_mail.body)
+        # Portal users have no Discuss inbox: they only get the email
+        export_record = self.delay_export_obj.browse(new_attachment.res_id)
+        self.assertFalse(self._get_notifications(export_record))

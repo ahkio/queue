@@ -6,19 +6,22 @@ import json
 import operator
 
 from dateutil.relativedelta import relativedelta
+from markupsafe import Markup
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 from odoo.http import request
 from odoo.tools.constants import PREFETCH_MAX
-from odoo.tools.misc import split_every
+from odoo.tools.misc import format_date, split_every
 
 from odoo.addons.web.controllers.export import CSVExport, ExcelExport
 
 
 class DelayExport(models.Model):
     _name = "delay.export"
+    _inherit = ["mail.thread"]
     _description = "Asynchronous Export"
+    _rec_name = "model_description"
 
     user_ids = fields.Many2many("res.users", string="Users", index=True)
     model_description = fields.Char()
@@ -99,7 +102,11 @@ class DelayExport(models.Model):
         model_name, context, export_format, user_ids = items
         users = self.env["res.users"].browse(user_ids)
 
-        export_record = self.sudo().create({"user_ids": [(6, 0, users.ids)]})
+        export_record = (
+            self.sudo()
+            .with_context(mail_create_nolog=True, mail_create_nosubscribe=True)
+            .create({"user_ids": [(6, 0, users.ids)]})
+        )
 
         name = f"{model_name}.{export_format}"
         attachment = (
@@ -153,6 +160,48 @@ class DelayExport(models.Model):
                 "recipient_ids": [(6, 0, users.mapped("partner_id").ids)],
             },
         )
+        export_record._notify_export_ready(
+            attachment, users.filtered(lambda u: not u.share)
+        )
+
+    def _notify_export_ready(self, attachment, users):
+        """Notify internal users in their Discuss inbox that the file is ready"""
+        self.ensure_one()
+        if not users:
+            return
+        link = Markup('<a href="%s" target="_blank">%s</a>') % (
+            self.url,
+            attachment.name,
+        )
+        body = Markup("<p>%s %s</p><p>%s</p>") % (
+            self.env._("Your export of %s is ready:", self.model_description),
+            link,
+            self.env._(
+                "It will be automatically deleted on %s.",
+                format_date(self.env, self.expiration_date),
+            ),
+        )
+        self.message_notify(
+            partner_ids=users.partner_id.ids,
+            author_id=self.env.ref("base.partner_root").id,
+            subject=self.env._("Export %s", self.model_description),
+            body=body,
+        )
+
+    def _notify_get_recipients(self, message, msg_vals=False, **kwargs):
+        # The file is also sent by email with the mail template: notify internal
+        # users in their inbox even when they handle notifications by email.
+        recipients = super()._notify_get_recipients(
+            message, msg_vals=msg_vals, **kwargs
+        )
+        for recipient in recipients:
+            if (
+                recipient["notif"] == "email"
+                and recipient["uid"]
+                and not recipient["ushare"]
+            ):
+                recipient["notif"] = "inbox"
+        return recipients
 
     @api.model
     def cron_delete(self):

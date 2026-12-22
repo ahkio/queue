@@ -1,2 +1,2 @@
 Standard Export can be delayed in asynchronous jobs executed in the
-background and then send by email to the user.
+background and then sent to the user by email and in their Discuss inbox.

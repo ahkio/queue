@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 16.0\n"
+"Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -16,20 +16,24 @@ msgstr ""
 #. module: base_export_async
 #. odoo-javascript
 #: code:addons/base_export_async/static/src/xml/base.xml:0
-#, python-format
-msgid "(You will receive the export by email)"
+msgid "(You will be notified by email and in your inbox)"
 msgstr ""
 
 #. module: base_export_async
 #: model:mail.template,body_html:base_export_async.delay_export_mail_template
 msgid ""
 "<p>Your export is available <a t-attf-href=\"{{ object.url }}\" target=\"_blank\">here</a>.</p>\n"
-"            <p>It will be automatically deleted the <t t-out=\"object.expiration_date\"></t>.</p>\n"
-"            <br>\n"
+"            <p>It will be automatically deleted the <t t-out=\"object.expiration_date\"/>.</p>\n"
+"            <br/>\n"
 "            <p>\n"
 "                <span style=\"color: #808080;\">This is an automated message please do not reply.</span>\n"
 "            </p>\n"
 "        "
+msgstr ""
+
+#. module: base_export_async
+#: model:ir.model.fields,field_description:base_export_async.field_delay_export__message_needaction
+msgid "Action Needed"
 msgstr ""
 
 #. module: base_export_async
@@ -40,8 +44,12 @@ msgstr ""
 #. module: base_export_async
 #. odoo-javascript
 #: code:addons/base_export_async/static/src/xml/base.xml:0
-#, python-format
 msgid "Asynchronous export"
+msgstr ""
+
+#. module: base_export_async
+#: model:ir.model.fields,field_description:base_export_async.field_delay_export__message_attachment_count
+msgid "Attachment Count"
 msgstr ""
 
 #. module: base_export_async
@@ -61,7 +69,6 @@ msgstr ""
 
 #. module: base_export_async
 #: model:ir.actions.server,name:base_export_async.to_delete_attachment_ir_actions_server
-#: model:ir.cron,cron_name:base_export_async.to_delete_attachment
 msgid "Delete Generated Exports"
 msgstr ""
 
@@ -76,15 +83,41 @@ msgid "Expiration Date"
 msgstr ""
 
 #. module: base_export_async
+#. odoo-python
+#: code:addons/base_export_async/models/delay_export.py:0
+msgid "Export %s"
+msgstr ""
+
+#. module: base_export_async
 #: model:mail.template,subject:base_export_async.delay_export_mail_template
 msgid "Export {{ object.model_description }} {{ datetime.date.today() }}"
 msgstr ""
 
 #. module: base_export_async
 #. odoo-javascript
-#: code:addons/base_export_async/static/src/js/list_controller.esm.js:0
-#, python-format
+#: code:addons/base_export_async/static/src/js/data_export.esm.js:0
+msgid "Exported Files"
+msgstr ""
+
+#. module: base_export_async
+#. odoo-javascript
+#: code:addons/base_export_async/static/src/js/data_export.esm.js:0
 msgid "External ID"
+msgstr ""
+
+#. module: base_export_async
+#: model:ir.model.fields,field_description:base_export_async.field_delay_export__message_follower_ids
+msgid "Followers"
+msgstr ""
+
+#. module: base_export_async
+#: model:ir.model.fields,field_description:base_export_async.field_delay_export__message_partner_ids
+msgid "Followers (Partners)"
+msgstr ""
+
+#. module: base_export_async
+#: model:ir.model.fields,field_description:base_export_async.field_delay_export__has_message
+msgid "Has Message"
 msgstr ""
 
 #. module: base_export_async
@@ -93,8 +126,24 @@ msgid "ID"
 msgstr ""
 
 #. module: base_export_async
-#: model:ir.model.fields,field_description:base_export_async.field_delay_export____last_update
-msgid "Last Modified on"
+#: model:ir.model.fields,help:base_export_async.field_delay_export__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr ""
+
+#. module: base_export_async
+#: model:ir.model.fields,help:base_export_async.field_delay_export__message_has_error
+msgid "If checked, some messages have a delivery error."
+msgstr ""
+
+#. module: base_export_async
+#: model:ir.model.fields,field_description:base_export_async.field_delay_export__message_is_follower
+msgid "Is Follower"
+msgstr ""
+
+#. module: base_export_async
+#. odoo-python
+#: code:addons/base_export_async/models/delay_export.py:0
+msgid "It will be automatically deleted on %s."
 msgstr ""
 
 #. module: base_export_async
@@ -108,15 +157,46 @@ msgid "Last Updated on"
 msgstr ""
 
 #. module: base_export_async
+#: model:ir.model.fields,field_description:base_export_async.field_delay_export__message_has_error
+msgid "Message Delivery error"
+msgstr ""
+
+#. module: base_export_async
+#: model:ir.model.fields,field_description:base_export_async.field_delay_export__message_ids
+msgid "Messages"
+msgstr ""
+
+#. module: base_export_async
 #: model:ir.model.fields,field_description:base_export_async.field_delay_export__model_description
 msgid "Model Description"
 msgstr ""
 
 #. module: base_export_async
+#: model:ir.model.fields,field_description:base_export_async.field_delay_export__message_needaction_counter
+msgid "Number of Actions"
+msgstr ""
+
+#. module: base_export_async
+#: model:ir.model.fields,field_description:base_export_async.field_delay_export__message_has_error_counter
+msgid "Number of errors"
+msgstr ""
+
+#. module: base_export_async
+#: model:ir.model.fields,help:base_export_async.field_delay_export__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr ""
+
+#. module: base_export_async
+#: model:ir.model.fields,help:base_export_async.field_delay_export__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr ""
+
+#. module: base_export_async
 #. odoo-javascript
 #: code:addons/base_export_async/static/src/js/data_export.esm.js:0
-#, python-format
-msgid "Please select fields to save export list..."
+msgid ""
+"The export runs in the background. You will be notified by email and in your"
+" inbox as soon as the file is ready."
 msgstr ""
 
 #. module: base_export_async
@@ -132,13 +212,11 @@ msgstr ""
 #. module: base_export_async
 #. odoo-python
 #: code:addons/base_export_async/models/delay_export.py:0
-#, python-format
 msgid "You must set an email address to your user."
 msgstr ""
 
 #. module: base_export_async
-#. odoo-javascript
-#: code:addons/base_export_async/static/src/js/list_controller.esm.js:0
-#, python-format
-msgid "You will receive the export file by email as soon as it is finished."
+#. odoo-python
+#: code:addons/base_export_async/models/delay_export.py:0
+msgid "Your export of %s is ready:"
 msgstr ""

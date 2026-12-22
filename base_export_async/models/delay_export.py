@@ -11,6 +11,7 @@ from markupsafe import Markup
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 from odoo.http import request
+from odoo.tools import osutil
 from odoo.tools.constants import PREFETCH_MAX
 from odoo.tools.misc import format_date, split_every
 
@@ -108,7 +109,11 @@ class DelayExport(models.Model):
             .create({"user_ids": [(6, 0, users.ids)]})
         )
 
-        name = f"{model_name}.{export_format}"
+        # Same file name and model description as the standard export
+        model_description = self.env["ir.model"]._get(model_name).name
+        name = osutil.clean_filename(
+            f"{model_description} ({model_name}).{export_format}"
+        )
         attachment = (
             self.env["ir.attachment"]
             .sudo()
@@ -123,10 +128,9 @@ class DelayExport(models.Model):
             )
         )
 
-        url = "{}/web/content/ir.attachment/{}/datas/{}?download=true".format(
+        url = "{}/web/content/{}?download=true".format(
             self.env["ir.config_parameter"].sudo().get_param("web.base.url"),
             attachment.id,
-            attachment.name,
         )
 
         if any(user.has_group("base.group_portal") for user in users):
@@ -143,7 +147,6 @@ class DelayExport(models.Model):
 
         odoo_bot = self.sudo().env.ref("base.partner_root")
         email_from = odoo_bot.email
-        model_description = self.env[model_name]._description
         export_record.write(
             {
                 "url": url,
